@@ -107,4 +107,4 @@ result reserve my-reserve-001
 
 `ai-log.md` 保存本次使用方式、设计决策与纠错证据；`review-checklist.md` 记录逐项复核结果。提交前已按该表完成代码走读、流程验证和文档修订。
 
-Git 操作与远程状态见 `evidence/git.txt`。本实验只提交 `lab3/` 新增内容，不改动其他实验的未提交工作。
+Git 提交历史可通过 `git log` 查看。验证脚本生成的 `evidence/` 保存在本地。
