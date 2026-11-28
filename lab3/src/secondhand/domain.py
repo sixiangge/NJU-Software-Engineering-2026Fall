@@ -10,6 +10,10 @@ class BusinessError(Exception):
     """A safe, user-facing business rejection."""
 
 
+class LoginRejected(BusinessError):
+    """Login failed without disclosing whether the account exists or is locked."""
+
+
 class ItemStatus(StrEnum):
     DRAFT = "draft"
     PENDING = "pending_review"

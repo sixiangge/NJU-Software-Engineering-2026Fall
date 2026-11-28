@@ -11,8 +11,18 @@ from pathlib import Path
 
 from secondhand.application import Application
 from secondhand.database import Database
-from secondhand.domain import BusinessError
+from secondhand.domain import BusinessError, LoginRejected, password
 from secondhand.operations import MaintenanceWorker, backup
+
+
+def prompt_new_password():
+    """Repeat the hidden prompt until the new password meets account policy."""
+    while True:
+        secret = getpass.getpass("新密码（输入不回显）：")
+        try:
+            return password(secret)
+        except BusinessError as exc:
+            print(f"{exc}，请重新输入。")
 
 
 def parser():
@@ -144,19 +154,32 @@ class Client:
         self.credential = os.environ.get("SECONDHAND_TOKEN")
         self.last_command = None
 
+    def _login(self, username):
+        for attempt in range(1, 6):
+            secret = getpass.getpass("密码（输入不回显）：")
+            try:
+                self.credential = self.app.login(username, secret)
+            except LoginRejected as exc:
+                if attempt == 5:
+                    raise
+                print(f"{exc}，请重新输入密码。")
+            else:
+                break
+        return self.app.profile(self.credential)
+
     def execute(self, args):
         """Dispatch parsed input to the application boundary."""
         app, credential = self.app, self.credential
         request = args.request_id or str(uuid.uuid4())
         command = args.command
-        if command in {"bootstrap", "register", "login"}:
-            secret = getpass.getpass("密码（输入不回显）：")
-            if command == "bootstrap":
-                return {"id": app.bootstrap(args.username, secret, args.nickname)}
-            if command == "register":
-                return {"id": app.register(args.username, secret, args.nickname, args.invite)}
-            self.credential = app.login(args.username, secret)
-            return app.profile(self.credential)
+        if command == "bootstrap":
+            return {"id": app.bootstrap(args.username, prompt_new_password(), args.nickname)}
+        if command == "register":
+            return {
+                "id": app.register(args.username, prompt_new_password(), args.nickname, args.invite)
+            }
+        if command == "login":
+            return self._login(args.username)
         if command == "logout":
             if credential:
                 app.logout(credential)

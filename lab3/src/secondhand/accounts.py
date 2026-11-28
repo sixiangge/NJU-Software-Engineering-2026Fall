@@ -3,7 +3,7 @@
 import sqlite3
 
 from secondhand import security
-from secondhand.domain import BusinessError, password, require, text, username
+from secondhand.domain import BusinessError, LoginRejected, password, require, text, username
 
 
 class AccountService:
@@ -129,7 +129,8 @@ class AccountService:
                     result="failure",
                     reason="凭据错误或账号不可用",
                 )
-        require(credential is not None, "用户名或密码错误，或账号当前不可用")
+        if credential is None:
+            raise LoginRejected("用户名或密码错误，或账号当前不可用")
         return credential
 
     def logout(self, credential):
