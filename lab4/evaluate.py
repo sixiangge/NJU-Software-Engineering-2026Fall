@@ -27,6 +27,7 @@ def record(row, tool, reason, injected=False):
 def main():
     def load(name):
         return json.loads((OUT / name).read_text(encoding="utf-8"))
+
     bandit = load("bandit-baseline.json")["results"]
     injected = load("bandit-injected.json")["results"]
     tp = [

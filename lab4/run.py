@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "lab4/local"
+BASELINE = "7b69ced44ef8c9d75e47ff17013839ea8606d04f"
 
 
 def run(name, args, baseline=False):
@@ -36,7 +37,7 @@ def run(name, args, baseline=False):
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     archive = subprocess.check_output(
-        ["git", "archive", "--format=zip", "HEAD", "lab3/src"], cwd=ROOT
+        ["git", "archive", "--format=zip", BASELINE, "lab3/src"], cwd=ROOT
     )
     zipfile.ZipFile(io.BytesIO(archive)).extractall(OUTPUT / "baseline")
     run(
