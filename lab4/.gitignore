@@ -1,0 +1,7 @@
+/local/
+/实验4_*/
+*.zip
+__pycache__/
+.hypothesis/
+.pytest_cache/
+/.coverage*

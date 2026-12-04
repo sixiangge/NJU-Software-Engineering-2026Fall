@@ -303,7 +303,12 @@ def shell(client, database_path):
                 if line == "help":
                     command_parser.print_help()
                     continue
-                arguments = command_parser.parse_args(shlex.split(line))
+                try:
+                    tokens = shlex.split(line)
+                except ValueError:
+                    print("命令格式错误，请检查引号是否闭合。")
+                    continue
+                arguments = command_parser.parse_args(tokens)
                 if arguments.command == "shell":
                     print("当前已在交互模式中。")
                     continue

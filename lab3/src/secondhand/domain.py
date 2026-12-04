@@ -84,8 +84,14 @@ def cents(value, allow_zero=False):
     require(amount.is_finite(), "价格须为有限数值")
     require(amount >= 0 if allow_zero else amount > 0, "价格必须为正数")
     require(amount <= Decimal("999999999.99"), "价格超出范围")
-    require(amount * 100 == (amount * 100).to_integral_value(), "价格最多两位小数")
-    return int(amount * 100)
+    # Inspect Decimal digits directly so the ambient precision cannot round a price.
+    _, digits, exponent = amount.as_tuple()
+    fractional_digits = max(0, -exponent - 2)
+    if fractional_digits:
+        require(not any(digits[-fractional_digits:]), "价格最多两位小数")
+        digits = digits[:-fractional_digits]
+    coefficient = int("".join(map(str, digits)) or "0")
+    return coefficient * 10 ** max(0, exponent + 2)
 
 
 def money(value):
@@ -108,5 +114,5 @@ def date_range(start, end):
 
 def page_offset(page):
     """Page size is fixed by the requirements."""
-    require(isinstance(page, int) and page >= 1, "页码须为正整数")
+    require(type(page) is int and 1 <= page <= (2**63 - 1) // 20 + 1, "页码须为可存储的正整数")
     return (page - 1) * 20
