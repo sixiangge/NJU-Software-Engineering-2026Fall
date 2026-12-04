@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install dependencies
-        run: python -m pip install -e './lab3[dev]' -r lab4/requirements-dev.txt
+        run: python -m pip install setuptools wheel -e './lab3[dev]' -r lab4/requirements-dev.txt
       - name: Unit integration and fuzz tests
         env:
           PYTHONPATH: lab3/src
